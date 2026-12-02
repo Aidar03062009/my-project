@@ -1,29 +1,13 @@
 name: Minimal 0.5 Android debug
-on: workflow_dispatch
-permissions:
-  contents: read
+on: [workflow_dispatch]
+permissions: {contents: read}
 jobs:
   assemble:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-      - name: Reconstruct and verify client
-        shell: bash
-        run: echo aW1wb3J0IHN1YnByb2Nlc3MKc3VicHJvY2Vzcy5ydW4oWydjdXJsJywnLS1mYWlsJywnLS1sb2NhdGlvbicsJy0tcmV0cnknLCczJywnaHR0cHM6Ly9jb2RlbG9hZC5naXRodWIuY29tL2t1emlhMTUvU0FNUC1Nb2JpbGUvemlwL2M2N2M4YmRmYmM5NTg0MGVjMmQwMTZjNDU2YTFhOTc4YmRlZjhmYmYnLCctbycsJ3Vwc3RyZWFtLnppcCddLGNoZWNrPVRydWUpCmltcG9ydCBwYXRobGliLCB6aXBmaWxlCndpdGggemlwZmlsZS5aaXBGaWxlKCd1cHN0cmVhbS56aXAnKSBhcyB6OgogICAgZm9yIGl0ZW0gaW4gei5pbmZvbGlzdCgpOgogICAgICAgIGlmIGl0ZW0uaXNfZGlyKCk6IGNvbnRpbnVlCiAgICAgICAgbmFtZSA9IGl0ZW0uZmlsZW5hbWUuc3BsaXQoJy8nLDEpWzFdCiAgICAgICAgcCA9IHBhdGhsaWIuUGF0aCgnY2xpZW50JykgLyBuYW1lCiAgICAgICAgYXNzZXJ0IHAucmVzb2x2ZSgpLmlzX3JlbGF0aXZlX3RvKHBhdGhsaWIuUGF0aCgnY2xpZW50JykucmVzb2x2ZSgpKQogICAgICAgIHAucGFyZW50Lm1rZGlyKHBhcmVudHM9VHJ1ZSxleGlzdF9vaz1UcnVlKQogICAgICAgIHAud3JpdGVfYnl0ZXMoei5yZWFkKGl0ZW0pKQppbXBvcnQgYmFzZTY0LCBoYXNobGliLCBpbywganNvbiwgcGF0aGxpYiwgemlwZmlsZQpyb290ID0gcGF0aGxpYi5QYXRoLmN3ZCgpCmNsaWVudCA9IHJvb3QgLyAnY2xpZW50JwpkZWYgdHJlZV9oYXNoKGZvbGRlcik6CiAgICBmaWxlcyA9IHNvcnRlZCgocC5yZWxhdGl2ZV90byhmb2xkZXIpLmFzX3Bvc2l4KCksIHApIGZvciBwIGluIGZvbGRlci5yZ2xvYignKicpIGlmIHAuaXNfZmlsZSgpKQogICAgcmV0dXJuIGhhc2hsaWIuc2hhMjU2KCcnLmpvaW4oZid7aGFzaGxpYi5zaGEyNTYocC5yZWFkX2J5dGVzKCkpLmhleGRpZ2VzdCgpfSAge25hbWV9XG4nIGZvciBuYW1lLHAgaW4gZmlsZXMpLmVuY29kZSgpKS5oZXhkaWdlc3QoKSwgbGVuKGZpbGVzKQphc3NlcnQgdHJlZV9oYXNoKGNsaWVudCkgPT0gKCcyNGQ2Y2FjZDA4M2Q4ZDhlNmI2YTQ5YzAzODA5MjU4NDVhODJmYTQ4ZGY1ZGRjMWNmZDUyOTc2NzgxZDY3YzA1JywgMTQ4NCksICdVcHN0cmVhbSBhcmNoaXZlIGRpZmZlcnMgZnJvbSBzdXBwbGllZCBTQU1QLnppcCcKcGFydHMgPSBbJzAwJywnMDEnLCcwMicsJzAzJywnMDQnLCcwNScsJzA2YScsJzA2YicsJzA3J10KcGF5bG9hZCA9ICcnLmpvaW4oJycuam9pbigocm9vdCAvICdjaScgLyBmJ3BhdGNoLXtwYXJ0fS5iNjQnKS5yZWFkX3RleHQoKS5zcGxpdCgpKSBmb3IgcGFydCBpbiBwYXJ0cykKYXNzZXJ0IGxlbihwYXlsb2FkKSA9PSA0NTk2MCwgJ0luY29tcGxldGUgcGF5bG9hZCcKd2l0aCB6aXBmaWxlLlppcEZpbGUoaW8uQnl0ZXNJTyhiYXNlNjQuYjY0ZGVjb2RlKHBheWxvYWQsIHZhbGlkYXRlPVRydWUpKSkgYXMgejoKICAgIGZvciBuYW1lIGluIGpzb24ubG9hZHMoei5yZWFkKCdkZWxldGUuanNvbicpKToKICAgICAgICAoY2xpZW50IC8gbmFtZSkudW5saW5rKCkKICAgIGZvciBuYW1lIGluIHoubmFtZWxpc3QoKToKICAgICAgICBpZiBuYW1lID09ICdkZWxldGUuanNvbic6IGNvbnRpbnVlCiAgICAgICAgdGFyZ2V0ID0gcm9vdCAvIG5hbWUKICAgICAgICBhc3NlcnQgdGFyZ2V0LnJlc29sdmUoKS5pc19yZWxhdGl2ZV90byhyb290LnJlc29sdmUoKSkKICAgICAgICB0YXJnZXQucGFyZW50Lm1rZGlyKHBhcmVudHM9VHJ1ZSwgZXhpc3Rfb2s9VHJ1ZSkKICAgICAgICB0YXJnZXQud3JpdGVfYnl0ZXMoei5yZWFkKG5hbWUpKQphc3NlcnQgdHJlZV9oYXNoKGNsaWVudCkgPT0gKCdlMjRjOWViMWQwNTY3ZDUxMWQ0MzRkYmEzOTczY2I3NWQzYzExMzUyMjk0NGIzZDMyYjRiMGFiZTA4Yjc2NzIxJywgMTQ2NiksICdQYXRjaGVkIGNsaWVudCBkaWZmZXJzIGZyb20gTWluaW1hbCAwLjUnCnByaW50KCdWZXJpZmllZCBhbGwgMTQ2NiBjbGllbnQgZmlsZXM6IGUyNGM5ZWIxZDA1NjdkNTExZDQzNGRiYTM5NzNjYjc1ZDNjMTEzNTIyOTQ0YjNkMzJiNGIwYWJlMDhiNzY3MjEnKQo= | base64 -d | python3
-      - name: Compile APK
-        shell: bash
-        run: bash build_apk/build-linux.sh --install
-      - name: Upload APK
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: minimal-05-debug
-          path: client/app/build/outputs/apk/debug/*.apk
-          if-no-files-found: warn
+      - {uses: actions/checkout@v4, with: {persist-credentials: false}}
+      - {uses: actions/setup-java@v4, with: {distribution: temurin, java-version: "17"}}
+      - {name: Reconstruct client, run: "python3 ci/reconstruct.py"}
+      - {name: Compile APK, run: "bash build_apk/build-linux.sh --install"}
+      - {name: Upload APK, if: "always()", uses: actions/upload-artifact@v4, with: { ame: minimal-05-debug, path: "client/app/build/outputs/apk/debug/*.apk", if-no-files-found: warn}}
