@@ -1,0 +1,73 @@
+name: My project Minimal 0.5 - exact Android build
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  assemble:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch exact upstream source
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 'https://codeload.github.com/kuzia15/SAMP-Mobile/zip/c67c8bdfbc95840ec2d016c456a1a978bdef8fbf' -o upstream.zip
+          mkdir client
+          python3 - &'apos;&apos;&apos;&apos;&apos;&apos;&apos;&apos;&apos;&apos;PYCODE&apos;&apos;&apos;&apos;&apos;&apos;&apos;&apos;&apos;
+          import pathlib, zipfile
+          with zipfile.ZipFile(&apos;upstream.zip&apos;) as z:
+              for item in z.infolist():
+                  if item.is_dir(): continue
+                  name = item.filename.split(&apos;/&apos;,1)[1]
+                  p = pathlib.Path(&apos;client&apos;) / name
+                  assert p.resolve().is_relative_to(pathlib.Path(&apos;client&apos;).resolve())
+                  p.parent.mkdir(parents=True,exist_ok=True)
+                  p.write_bytes(z.read(item))
+          &apos;&apos;&apos;&apos;&apos;&apos;&apos;&apos;&apos;PYCODE&apos;&apos;&apos;&apos;&apos;&apos;&apos;&apos;&apos;
+      - name: Reconstruct and verify exact local client
+        shell: bash
+        run: |
+          python3 - &'apos;&apos;&apos;&apos;&apos;&apos;&apos;&apos;&apos;&apos;PYCODE&apos;&apos;&apos;&apos;&apos;&apos;&apos;&apos;&apos;
+          import base64, hashlib, io, json, pathlib, zipfile
+          root = pathlib.Path.cwd()
+          client = root / &apos;client&apos;
+          def tree_hash(folder):
+              files = sorted((p.relative_to(folder).as_posix(), p) for p in folder.rglob(&apos;*&apos;) if p.is_file())
+              return hashlib.sha256(&apos;&apos;.join(f&apos;{hashlib.sha256(p.read_bytes()).hexdigest()}  {name}\n&apos; for name,p in files).encode()).hexdigest(), len(files)
+          assert tree_hash(client) == (&apos;24d6cacd083d8d8e6b6a49c0380925845a82fa48df5ddc1cfd52976781d67c05&apos;, 1484), &apos;Upstream archive differs from supplied SAMP.zip&apos;
+          parts = [&apos;00&apos;,&apos;01&apos;,&apos;02&apos;,&apos;03&apos;,&apos;04&apos;,&apos;05&apos;,&apos;06a&apos;,&apos;06b&apos;,&apos;07&apos;]
+          payload = &apos;&apos;.join(&apos;&apos;.join((root / &apos;ci&apos; / f&apos;patch-{part}.b64&apos;).read_text().split()) for part in parts)
+          assert len(payload) == 45960, &apos;Incomplete payload&apos;
+          with zipfile.ZipFile(io.BytesIO(base64.b64decode(payload, validate=True))) as z:
+              for name in json.loads(z.read(&apos;delete.json&apos;)):
+                  (client / name).unlink()
+              for name in z.namelist():
+                  if name == &apos;delete.json&apos;: continue
+                  target = root / name
+                  assert target.resolve().is_relative_to(root.resolve())
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  target.write_bytes(z.read(name))
+          assert tree_hash(client) == (&apos;e24c9eb1d0567d511d434dba3973cb75d3c113522944b3d32b4b0abe08b76721&apos;, 1466), &apos;Patched client differs from Minimal 0.5&apos;
+          print(&apos;Verified all 1466 client files: e24c9eb1d0567d511d434dba3973cb75d3c113522944b3d32b4b0abe08b76721&apos;)
+          &apos;&apos;&apos;&apos;&apos;&apos;&apos;&apos;&apos;PYCODE&apos;&apos;&apos;&apos;&apos;&apos;&apos;&apos;&apos;
+      - name: Compile APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          export JAVA_HOME=&apos;$JAVA_HOME_17_X64&apos;
+          bash build_apk/build-linux.sh --install 2>&1 | tee apk-build.log
+        env:
+          CI: &apos;true&apos;
+      - name: Save build output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: my-project-debug-build
+          path: |
+            apk-build.log
+            client/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: warn
